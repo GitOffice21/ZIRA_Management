@@ -1,0 +1,467 @@
+<div class="settings-shell" @fadeSlide>
+
+  <!-- ═══════════════════════════════ PAGE HEADER ═══════════════════════════ -->
+  <header class="page-header">
+    <div class="header-inner">
+      <div class="header-text">
+        <h1 class="page-title">Settings</h1>
+        <p class="page-subtitle">Manage your account, preferences, and privacy</p>
+      </div>
+      <div class="header-avatar" [matTooltip]="currentUser?.email">
+        <span class="avatar-initials">{{ getInitials() }}</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════ LAYOUT ════════════════════════════════ -->
+  <div class="settings-layout">
+
+    <!-- ── Sidebar Nav ─────────────────────────────────────────────────── -->
+    <nav class="settings-nav">
+      <ul class="nav-list">
+        <li *ngFor="let tab of tabs" class="nav-item">
+          <button
+            matRipple
+            class="nav-btn"
+            [class.active]="activeTab === tab.id"
+            (click)="setTab(tab.id)"
+            [attr.aria-current]="activeTab === tab.id ? 'page' : null"
+          >
+            <mat-icon class="nav-icon">{{ tab.icon }}</mat-icon>
+            <span class="nav-label">{{ tab.label }}</span>
+            <mat-icon class="nav-arrow" *ngIf="activeTab === tab.id">chevron_right</mat-icon>
+          </button>
+        </li>
+      </ul>
+
+      <div class="nav-footer">
+        <button matRipple class="nav-btn danger-btn" (click)="logout()">
+          <mat-icon>logout</mat-icon>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ── Main Panel ──────────────────────────────────────────────────── -->
+    <main class="settings-panel">
+
+      <!-- ══════════ PROFILE TAB ══════════ -->
+      <section *ngIf="activeTab === 'profile'" @fadeSlide>
+        <div class="panel-header">
+          <h2 class="panel-title">Profile Information</h2>
+          <p class="panel-subtitle">Update your personal details and public profile.</p>
+        </div>
+
+        <!-- Avatar Row -->
+        <div class="avatar-section">
+          <div class="avatar-large">
+            <span>{{ getInitials() }}</span>
+          </div>
+          <div class="avatar-meta">
+            <p class="avatar-name">{{ currentUser?.firstName }} {{ currentUser?.lastName }}</p>
+            <p class="avatar-email">{{ currentUser?.email }}</p>
+            <button mat-stroked-button class="upload-btn" matTooltip="Upload a profile photo">
+              <mat-icon>photo_camera</mat-icon>
+              Change Photo
+            </button>
+          </div>
+        </div>
+
+        <mat-divider class="section-divider"></mat-divider>
+
+        <!-- Form -->
+        <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="settings-form">
+          <div class="form-grid two-col">
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>First Name</mat-label>
+              <input matInput formControlName="firstName" placeholder="Alexandra" />
+              <mat-icon matSuffix>person_outline</mat-icon>
+              <mat-error *ngIf="hasError(profileForm, 'firstName', 'required')">First name is required.</mat-error>
+              <mat-error *ngIf="hasError(profileForm, 'firstName', 'minlength')">Minimum 2 characters.</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Last Name</mat-label>
+              <input matInput formControlName="lastName" placeholder="Chen" />
+              <mat-icon matSuffix>person_outline</mat-icon>
+              <mat-error *ngIf="hasError(profileForm, 'lastName', 'required')">Last name is required.</mat-error>
+              <mat-error *ngIf="hasError(profileForm, 'lastName', 'minlength')">Minimum 2 characters.</mat-error>
+            </mat-form-field>
+          </div>
+
+          <mat-form-field appearance="outline" class="form-field full-width">
+            <mat-label>Email Address</mat-label>
+            <input matInput formControlName="email" type="email" placeholder="you@company.io" />
+            <mat-icon matSuffix>mail_outline</mat-icon>
+            <mat-error *ngIf="hasError(profileForm, 'email', 'required')">Email is required.</mat-error>
+            <mat-error *ngIf="hasError(profileForm, 'email', 'email')">Enter a valid email address.</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="form-field full-width">
+            <mat-label>Department</mat-label>
+            <mat-select formControlName="department">
+              <mat-option *ngFor="let dept of departments" [value]="dept">{{ dept }}</mat-option>
+            </mat-select>
+            <mat-icon matSuffix>business</mat-icon>
+            <mat-error *ngIf="hasError(profileForm, 'department', 'required')">Please select a department.</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="form-field full-width">
+            <mat-label>Bio</mat-label>
+            <textarea matInput formControlName="bio" rows="3"
+                      placeholder="Tell your team a bit about yourself…"></textarea>
+            <mat-hint align="end">{{ bioLength }}/200</mat-hint>
+            <mat-error *ngIf="hasError(profileForm, 'bio', 'maxlength')">Maximum 200 characters.</mat-error>
+          </mat-form-field>
+
+          <div class="form-actions">
+            <button mat-stroked-button type="button" (click)="profileForm.reset(); loadUser()">
+              Discard
+            </button>
+            <button mat-flat-button color="primary" type="submit" [disabled]="isSaving" class="save-btn">
+              <mat-spinner *ngIf="isSaving" diameter="18"></mat-spinner>
+              <span *ngIf="!isSaving">Save Changes</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ══════════ SECURITY / PASSWORD TAB ══════════ -->
+      <section *ngIf="activeTab === 'password'" @fadeSlide>
+        <div class="panel-header">
+          <h2 class="panel-title">Security</h2>
+          <p class="panel-subtitle">Manage your password and keep your account secure.</p>
+        </div>
+
+        <div class="security-badge">
+          <mat-icon>verified_user</mat-icon>
+          <span>Your account is protected. Update your password regularly to stay secure.</span>
+        </div>
+
+        <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" class="settings-form">
+
+          <!-- Current Password -->
+          <mat-form-field appearance="outline" class="form-field full-width">
+            <mat-label>Current Password</mat-label>
+            <input matInput formControlName="currentPassword"
+                   [type]="showCurrentPassword ? 'text' : 'password'"
+                   placeholder="Your current password" />
+            <button mat-icon-button matSuffix type="button"
+                    (click)="showCurrentPassword = !showCurrentPassword">
+              <mat-icon>{{ showCurrentPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            <mat-error *ngIf="hasError(passwordForm, 'currentPassword', 'required')">
+              Current password is required.
+            </mat-error>
+          </mat-form-field>
+
+          <mat-divider class="section-divider"></mat-divider>
+
+          <!-- New Password -->
+          <mat-form-field appearance="outline" class="form-field full-width">
+            <mat-label>New Password</mat-label>
+            <input matInput formControlName="newPassword"
+                   [type]="showNewPassword ? 'text' : 'password'"
+                   placeholder="Minimum 8 characters" />
+            <button mat-icon-button matSuffix type="button"
+                    (click)="showNewPassword = !showNewPassword">
+              <mat-icon>{{ showNewPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            <mat-error *ngIf="hasError(passwordForm, 'newPassword', 'required')">New password is required.</mat-error>
+            <mat-error *ngIf="hasError(passwordForm, 'newPassword', 'minlength')">Minimum 8 characters.</mat-error>
+            <mat-error *ngIf="hasError(passwordForm, 'newPassword', 'weakPassword')">
+              Must include uppercase, lowercase, number, and symbol.
+            </mat-error>
+          </mat-form-field>
+
+          <!-- Strength Meter — uses getBarColor(i) and passwordStrength from TS -->
+          <div class="strength-meter" *ngIf="newPasswordHasValue">
+            <div class="strength-bars">
+              <div
+                class="bar"
+                *ngFor="let i of strengthBarIndexes"
+                [style.background]="getBarColor(i)"
+              ></div>
+            </div>
+            <span class="strength-label" [style.color]="passwordStrength.color">
+              {{ passwordStrength.label }}
+            </span>
+          </div>
+
+          <!-- Password Rules — uses pwRule getter from TS, NO regex in template -->
+          <div class="password-rules">
+            <div class="rule" [class.met]="pwRule.minLength">
+              <mat-icon>{{ pwRule.minLength ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+              At least 8 characters
+            </div>
+            <div class="rule" [class.met]="pwRule.hasUpper">
+              <mat-icon>{{ pwRule.hasUpper ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+              One uppercase letter
+            </div>
+            <div class="rule" [class.met]="pwRule.hasNumber">
+              <mat-icon>{{ pwRule.hasNumber ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+              One number
+            </div>
+            <div class="rule" [class.met]="pwRule.hasSpecial">
+              <mat-icon>{{ pwRule.hasSpecial ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+              One special character
+            </div>
+          </div>
+
+          <!-- Confirm Password -->
+          <mat-form-field appearance="outline" class="form-field full-width">
+            <mat-label>Confirm New Password</mat-label>
+            <input matInput formControlName="confirmPassword"
+                   [type]="showConfirmPassword ? 'text' : 'password'"
+                   placeholder="Re-enter new password" />
+            <button mat-icon-button matSuffix type="button"
+                    (click)="showConfirmPassword = !showConfirmPassword">
+              <mat-icon>{{ showConfirmPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            <mat-error *ngIf="hasError(passwordForm, 'confirmPassword', 'required')">
+              Please confirm your password.
+            </mat-error>
+            <mat-error *ngIf="passwordForm.hasError('mismatch') && passwordForm.get('confirmPassword')?.touched">
+              Passwords do not match.
+            </mat-error>
+          </mat-form-field>
+
+          <div class="form-actions">
+            <button mat-stroked-button type="button" (click)="passwordForm.reset()">Clear</button>
+            <button mat-flat-button color="primary" type="submit" [disabled]="isSaving" class="save-btn">
+              <mat-spinner *ngIf="isSaving" diameter="18"></mat-spinner>
+              <span *ngIf="!isSaving">Update Password</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ══════════ NOTIFICATIONS TAB ══════════ -->
+      <section *ngIf="activeTab === 'notifications'" @fadeSlide>
+        <div class="panel-header">
+          <h2 class="panel-title">Notifications</h2>
+          <p class="panel-subtitle">Control what updates you receive and how.</p>
+        </div>
+
+        <div class="toggle-group">
+          <div class="toggle-group-label">Communication Channels</div>
+
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <span class="toggle-title">Email Notifications</span>
+              <span class="toggle-desc">Receive updates directly to your email inbox.</span>
+            </div>
+            <mat-slide-toggle [(ngModel)]="notifications.emailNotifications" color="primary"></mat-slide-toggle>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <span class="toggle-title">Push Notifications</span>
+              <span class="toggle-desc">Allow browser or desktop push alerts.</span>
+            </div>
+            <mat-slide-toggle [(ngModel)]="notifications.pushNotifications" color="primary"></mat-slide-toggle>
+          </div>
+        </div>
+
+        <mat-divider class="section-divider"></mat-divider>
+
+        <div class="toggle-group">
+          <div class="toggle-group-label">Content Preferences</div>
+
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <span class="toggle-title">Project Updates</span>
+              <span class="toggle-desc">Get notified when project statuses change.</span>
+            </div>
+            <mat-slide-toggle [(ngModel)]="notifications.projectUpdates" color="primary"></mat-slide-toggle>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <span class="toggle-title">Weekly Reports</span>
+              <span class="toggle-desc">A summary of your activity every Monday.</span>
+            </div>
+            <mat-slide-toggle [(ngModel)]="notifications.weeklyReports" color="primary"></mat-slide-toggle>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <span class="toggle-title">Daily Reminders</span>
+              <span class="toggle-desc">Morning nudges for your open tasks.</span>
+            </div>
+            <mat-slide-toggle [(ngModel)]="notifications.dailyReminders" color="primary"></mat-slide-toggle>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <span class="toggle-title">Security Alerts</span>
+              <span class="toggle-desc">Get notified of unusual sign-in activity.</span>
+            </div>
+            <mat-slide-toggle [(ngModel)]="notifications.securityAlerts" color="primary"></mat-slide-toggle>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button mat-flat-button color="primary" (click)="saveNotifications()" [disabled]="isSaving" class="save-btn">
+            <mat-spinner *ngIf="isSaving" diameter="18"></mat-spinner>
+            <span *ngIf="!isSaving">Save Preferences</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ══════════ APPEARANCE TAB ══════════ -->
+      <section *ngIf="activeTab === 'appearance'" @fadeSlide>
+        <div class="panel-header">
+          <h2 class="panel-title">Appearance</h2>
+          <p class="panel-subtitle">Personalise how the application looks and feels.</p>
+        </div>
+
+        <div class="setting-block">
+          <p class="setting-block-label">Theme</p>
+          <div class="theme-cards">
+            <button
+              *ngFor="let t of themes"
+              matRipple
+              class="theme-card"
+              [class.selected]="appearance.theme === t.value"
+              (click)="appearance.theme = t.value"
+            >
+              <mat-icon>{{ t.icon }}</mat-icon>
+              <span>{{ t.label }}</span>
+              <mat-icon class="check-icon" *ngIf="appearance.theme === t.value">check_circle</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <mat-divider class="section-divider"></mat-divider>
+
+        <div class="setting-block">
+          <p class="setting-block-label">Display Density</p>
+          <mat-form-field appearance="outline" class="form-field density-field">
+            <mat-label>Density</mat-label>
+            <mat-select [(ngModel)]="appearance.density">
+              <mat-option *ngFor="let d of densities" [value]="d">{{ d }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <mat-divider class="section-divider"></mat-divider>
+
+        <div class="toggle-group">
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <span class="toggle-title">Interface Animations</span>
+              <span class="toggle-desc">Smooth transitions and motion effects.</span>
+            </div>
+            <mat-slide-toggle [(ngModel)]="appearance.animations" color="primary"></mat-slide-toggle>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <span class="toggle-title">Collapse Sidebar by Default</span>
+              <span class="toggle-desc">Start with the navigation minimised.</span>
+            </div>
+            <mat-slide-toggle [(ngModel)]="appearance.sidebarCollapsed" color="primary"></mat-slide-toggle>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button mat-flat-button color="primary" (click)="saveAppearance()" [disabled]="isSaving" class="save-btn">
+            <mat-spinner *ngIf="isSaving" diameter="18"></mat-spinner>
+            <span *ngIf="!isSaving">Apply Appearance</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ══════════ GENERAL TAB ══════════ -->
+      <section *ngIf="activeTab === 'general'" @fadeSlide>
+        <div class="panel-header">
+          <h2 class="panel-title">General</h2>
+          <p class="panel-subtitle">Configure your regional and language preferences.</p>
+        </div>
+
+        <div class="form-grid two-col">
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Language</mat-label>
+            <mat-select [(ngModel)]="general.language">
+              <mat-option *ngFor="let lang of languages" [value]="lang">{{ lang }}</mat-option>
+            </mat-select>
+            <mat-icon matSuffix>translate</mat-icon>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Timezone</mat-label>
+            <mat-select [(ngModel)]="general.timezone">
+              <mat-option *ngFor="let tz of timezones" [value]="tz">{{ tz }}</mat-option>
+            </mat-select>
+            <mat-icon matSuffix>schedule</mat-icon>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Date Format</mat-label>
+            <mat-select [(ngModel)]="general.dateFormat">
+              <mat-option *ngFor="let fmt of dateFormats" [value]="fmt">{{ fmt }}</mat-option>
+            </mat-select>
+            <mat-icon matSuffix>calendar_today</mat-icon>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Currency</mat-label>
+            <mat-select [(ngModel)]="general.currency">
+              <mat-option *ngFor="let cur of currencies" [value]="cur">{{ cur }}</mat-option>
+            </mat-select>
+            <mat-icon matSuffix>payments</mat-icon>
+          </mat-form-field>
+        </div>
+
+        <div class="form-actions">
+          <button mat-flat-button color="primary" (click)="saveGeneral()" [disabled]="isSaving" class="save-btn">
+            <mat-spinner *ngIf="isSaving" diameter="18"></mat-spinner>
+            <span *ngIf="!isSaving">Save Preferences</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ══════════ PRIVACY & DATA TAB ══════════ -->
+      <section *ngIf="activeTab === 'data'" @fadeSlide>
+        <div class="panel-header">
+          <h2 class="panel-title">Privacy & Data</h2>
+          <p class="panel-subtitle">Control your data and account lifecycle.</p>
+        </div>
+
+        <div class="data-action-card">
+          <div class="data-action-icon export">
+            <mat-icon>download</mat-icon>
+          </div>
+          <div class="data-action-body">
+            <h4>Export Your Data</h4>
+            <p>Download a complete archive of all your account data in JSON format.
+               The file will be sent to your registered email address.</p>
+          </div>
+          <button mat-stroked-button (click)="exportData()" class="action-btn export-btn">
+            <mat-icon>download</mat-icon>
+            Export Data
+          </button>
+        </div>
+
+        <mat-divider class="section-divider"></mat-divider>
+
+        <div class="data-action-card danger-card">
+          <div class="data-action-icon delete">
+            <mat-icon>delete_forever</mat-icon>
+          </div>
+          <div class="data-action-body">
+            <h4>Delete Account</h4>
+            <p>Permanently remove your account and all associated data.
+               This action <strong>cannot be undone</strong>.</p>
+          </div>
+          <button mat-flat-button class="action-btn delete-btn" (click)="deleteAccount()">
+            <mat-icon>delete_forever</mat-icon>
+            Delete Account
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>

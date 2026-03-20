@@ -1,0 +1,610 @@
+// Import Google Fonts
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap');
+
+// Variables
+$primary-color: #6366f1;
+$primary-dark: #4f46e5;
+$primary-light: #818cf8;
+$secondary-color: #0ea5e9;
+$success-color: #10b981;
+$danger-color: #ef4444;
+$dark: #0f172a;
+$dark-light: #1e293b;
+$gray-50: #f8fafc;
+$gray-100: #f1f5f9;
+$gray-200: #e2e8f0;
+$gray-300: #cbd5e1;
+$gray-400: #94a3b8;
+$gray-500: #64748b;
+$gray-600: #475569;
+$gray-700: #334155;
+$gray-800: #1e293b;
+$gray-900: #0f172a;
+$white: #ffffff;
+
+// Mixins
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin transition($property: all, $duration: 0.3s, $timing: ease) {
+  transition: $property $duration $timing;
+}
+
+// Base styles
+.login-container {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  background: $gray-50;
+  font-family: 'Inter', sans-serif;
+  position: relative;
+  overflow: hidden;
+
+  @media (max-width: 968px) {
+    flex-direction: column;
+  }
+}
+
+// Left Side - Image Section
+.image-section {
+  position: relative;
+  flex: 1;
+  background: linear-gradient(135deg, $primary-color 0%, $secondary-color 100%);
+  @include flex-center;
+  overflow: hidden;
+  
+  @media (max-width: 968px) {
+    min-height: 40vh;
+    flex: none;
+  }
+
+  .image-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    @include flex-center;
+  }
+
+  .ai-image {
+    position: relative;
+    width: 90%;
+    height: 90%;
+    background: 
+      linear-gradient(135deg, rgba(99, 102, 241, 0.9) 0%, rgba(14, 165, 233, 0.9) 100%),
+      url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSiXxQbIJrWA8aT9HKUBR_TM7YiOgL3_FJ6_g&s');
+    background-size: cover;
+    background-position: center;
+    border-radius: 24px;
+    @include flex-center;
+    flex-direction: column;
+    padding: 3rem;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    animation: float 6s ease-in-out infinite;
+
+    @media (max-width: 968px) {
+      width: 85%;
+      height: 85%;
+      padding: 2rem;
+    }
+  }
+
+  .gradient-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.4) 0%, rgba(14, 165, 233, 0.4) 100%);
+    border-radius: 24px;
+    backdrop-filter: blur(1px);
+  }
+
+  .content-overlay {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    color: $white;
+  }
+
+  .brand-title {
+    font-family: 'Sora', sans-serif;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 700;
+    margin: 0 0 1rem 0;
+    letter-spacing: -0.02em;
+    text-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    animation: fadeInUp 1s ease-out 0.2s both;
+  }
+
+  .brand-subtitle {
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    font-weight: 400;
+    margin: 0;
+    opacity: 0.95;
+    letter-spacing: 0.02em;
+    animation: fadeInUp 1s ease-out 0.4s both;
+  }
+
+  .decorative-elements {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+
+    .circle {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(10px);
+      animation: pulse 4s ease-in-out infinite;
+
+      &.circle-1 {
+        width: 300px;
+        height: 300px;
+        top: -150px;
+        left: -150px;
+        animation-delay: 0s;
+      }
+
+      &.circle-2 {
+        width: 200px;
+        height: 200px;
+        bottom: 10%;
+        right: 5%;
+        animation-delay: 1s;
+      }
+
+      &.circle-3 {
+        width: 150px;
+        height: 150px;
+        top: 40%;
+        right: -75px;
+        animation-delay: 2s;
+      }
+    }
+  }
+}
+
+// Right Side - Form Section
+.form-section {
+  flex: 1;
+  @include flex-center;
+  background: $white;
+  padding: 2rem;
+  position: relative;
+
+  @media (max-width: 968px) {
+    flex: none;
+    min-height: 60vh;
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 8px;
+    background: linear-gradient(90deg, $primary-color 0%, $secondary-color 100%);
+  }
+}
+
+.form-wrapper {
+  width: 100%;
+  max-width: 480px;
+  animation: fadeIn 0.8s ease-out;
+}
+
+.form-header {
+  margin-bottom: 2.5rem;
+  text-align: left;
+
+  .form-title {
+    font-family: 'Sora', sans-serif;
+    font-size: clamp(2rem, 4vw, 2.5rem);
+    font-weight: 700;
+    color: $dark;
+    margin: 0 0 0.5rem 0;
+    letter-spacing: -0.02em;
+  }
+
+  .form-subtitle {
+    font-size: 1rem;
+    color: $gray-500;
+    margin: 0;
+    font-weight: 400;
+  }
+}
+
+// Form Styles
+.login-form {
+  .form-group {
+    margin-bottom: 1.5rem;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: $gray-700;
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.01em;
+  }
+
+  .input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+
+    .input-icon {
+      position: absolute;
+      left: 1rem;
+      color: $gray-400;
+      pointer-events: none;
+      z-index: 1;
+      @include transition(color);
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 0.875rem 1rem 0.875rem 3rem;
+      font-size: 1rem;
+      font-family: 'Inter', sans-serif;
+      color: $dark;
+      background: $gray-50;
+      border: 2px solid transparent;
+      border-radius: 12px;
+      outline: none;
+      @include transition(all, 0.2s);
+
+      &::placeholder {
+        color: $gray-400;
+      }
+
+      &:focus {
+        background: $white;
+        border-color: $primary-color;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+
+        ~ .input-icon {
+          color: $primary-color;
+        }
+      }
+
+      &:hover:not(:focus) {
+        border-color: $gray-300;
+      }
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 1rem;
+      background: none;
+      border: none;
+      color: $gray-400;
+      cursor: pointer;
+      padding: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      @include transition(color);
+      border-radius: 6px;
+
+      &:hover {
+        color: $primary-color;
+        background: rgba(99, 102, 241, 0.05);
+      }
+
+      &:focus {
+        outline: 2px solid $primary-color;
+        outline-offset: 2px;
+      }
+    }
+  }
+
+  .form-options {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+
+    @media (max-width: 480px) {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  .checkbox-wrapper {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+
+    .checkbox-input {
+      width: 1.125rem;
+      height: 1.125rem;
+      margin-right: 0.5rem;
+      cursor: pointer;
+      accent-color: $primary-color;
+      border-radius: 4px;
+    }
+
+    .checkbox-label {
+      font-size: 0.875rem;
+      color: $gray-600;
+      font-weight: 500;
+    }
+
+    &:hover .checkbox-label {
+      color: $gray-700;
+    }
+  }
+
+  .forgot-password-link {
+    background: none;
+    border: none;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: $primary-color;
+    cursor: pointer;
+    padding: 0;
+    @include transition(color);
+    position: relative;
+
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: $primary-color;
+      @include transition(width);
+    }
+
+    &:hover {
+      color: $primary-dark;
+
+      &::after {
+        width: 100%;
+      }
+    }
+
+    &:focus {
+      outline: 2px solid $primary-color;
+      outline-offset: 4px;
+      border-radius: 4px;
+    }
+  }
+
+  .submit-button {
+    width: 100%;
+    padding: 1rem;
+    font-size: 1rem;
+    font-weight: 600;
+    font-family: 'Sora', sans-serif;
+    color: $white;
+    background: linear-gradient(135deg, $primary-color 0%, $primary-dark 100%);
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    @include transition(all, 0.3s);
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    position: relative;
+    overflow: hidden;
+    letter-spacing: 0.02em;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      @include transition(left, 0.5s);
+    }
+
+    &:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+
+      &::before {
+        left: 100%;
+      }
+    }
+
+    &:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    &.loading {
+      pointer-events: none;
+    }
+
+    .loading-spinner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+
+      .spinner {
+        width: 20px;
+        height: 20px;
+        animation: spin 1s linear infinite;
+      }
+
+      .spinner-circle {
+        stroke-dasharray: 50;
+        stroke-dashoffset: 25;
+        animation: spinCircle 1.5s ease-in-out infinite;
+      }
+    }
+  }
+}
+
+.form-footer {
+  margin-top: 2rem;
+  text-align: center;
+  padding-top: 2rem;
+  border-top: 1px solid $gray-200;
+
+  .signup-text {
+    font-size: 0.875rem;
+    color: $gray-600;
+    margin: 0;
+
+    .signup-link {
+      color: $primary-color;
+      font-weight: 600;
+      text-decoration: none;
+      @include transition(color);
+      position: relative;
+
+      &::after {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: $primary-color;
+        @include transition(width);
+      }
+
+      &:hover {
+        color: $primary-dark;
+
+        &::after {
+          width: 100%;
+        }
+      }
+    }
+  }
+}
+
+// Animations
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(1deg);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.3;
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes spinCircle {
+  0% {
+    stroke-dashoffset: 50;
+  }
+  50% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -50;
+  }
+}
+
+// Responsive adjustments
+@media (max-width: 768px) {
+  .form-wrapper {
+    max-width: 100%;
+  }
+
+  .form-header {
+    margin-bottom: 2rem;
+  }
+}
+// Add or update this section for the form-footer and auth-link
+
+.form-footer {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #e0e0e0;
+  text-align: center;
+
+  .auth-link {
+    p {
+      color: #666;
+      font-size: 14px;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+
+      .link-button {
+        background: none;
+        border: none;
+        color: #667eea;
+        font-weight: 600;
+        cursor: pointer;
+        padding: 0;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        display: inline-block;
+
+        &:hover {
+          color: #764ba2;
+          text-decoration: underline;
+        }
+
+        &:active {
+          transform: scale(0.98);
+        }
+
+        &:focus {
+          outline: 2px solid #667eea;
+          outline-offset: 2px;
+          border-radius: 3px;
+        }
+      }
+    }
+  }
+}

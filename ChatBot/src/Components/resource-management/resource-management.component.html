@@ -1,0 +1,160 @@
+<div class="resource-container">
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">Resource Management</h1>
+      <p class="page-subtitle">Monitor and allocate resources efficiently</p>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-state" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <p>Loading resources...</p>
+  </div>
+
+  <!-- Error State -->
+  <div class="error-state" *ngIf="errorMessage && !isLoading">
+    <p>{{ errorMessage }}</p>
+    <button (click)="loadResources()">Retry</button>
+  </div>
+
+  <ng-container *ngIf="!isLoading && !errorMessage">
+    <div class="filters-bar">
+      <!-- Search -->
+      <input
+        class="filter-input"
+        type="text"
+        placeholder="Search resources..."
+        [(ngModel)]="searchTerm"
+        (input)="applyFilters()"
+      />
+
+      <!-- Type Filter -->
+      <select class="filter-select" [(ngModel)]="selectedType" (change)="applyFilters()">
+        <option *ngFor="let type of resourceTypes" [value]="type">
+          {{ type === 'all' ? 'All Resources' : type }}
+        </option>
+      </select>
+
+      <!-- Department Filter -->
+      <select class="filter-select" [(ngModel)]="selectedDepartment" (change)="applyFilters()">
+        <option value="">All Departments</option>
+        <option *ngFor="let dept of departments" [value]="dept">{{ dept }}</option>
+      </select>
+
+      <!-- Status Filter -->
+      <select class="filter-select" [(ngModel)]="selectedStatus" (change)="applyFilters()">
+        <option value="">All Statuses</option>
+        <option *ngFor="let status of resourceStatuses" [value]="status">{{ status | titlecase }}</option>
+      </select>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="filteredResources.length === 0">
+      <p>No resources found matching your filters.</p>
+    </div>
+
+    <div class="resources-grid" *ngIf="filteredResources.length > 0">
+      <div class="resource-card" *ngFor="let resource of filteredResources">
+        <div class="card-header">
+          <div class="resource-icon" [ngClass]="'type-' + resource.type.toLowerCase()">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <ng-container [ngSwitch]="resource.type">
+                <g *ngSwitchCase="'Human'">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                  <circle cx="12" cy="7" r="4"/>
+                </g>
+                <g *ngSwitchCase="'Equipment'">
+                  <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                  <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                </g>
+                <g *ngSwitchCase="'Software'">
+                  <polyline points="16 18 22 12 16 6"/>
+                  <polyline points="8 6 2 12 8 18"/>
+                </g>
+                <g *ngSwitchDefault>
+                  <circle cx="12" cy="12" r="10"/>
+                  <line x1="12" y1="8" x2="12" y2="16"/>
+                  <line x1="8" y1="12" x2="16" y2="12"/>
+                </g>
+              </ng-container>
+            </svg>
+          </div>
+          <div class="resource-info">
+            <h3>{{ resource.name }}</h3>
+            <span class="resource-type">{{ resource.type }}</span>
+          </div>
+          <span class="status-badge" [ngClass]="getStatusBadgeClass(resource.status)">
+            {{ resource.status | titlecase }}
+          </span>
+        </div>
+
+        <div class="card-body">
+          <div class="metric-section">
+            <div class="metric">
+              <div class="metric-header">
+                <span class="metric-label">Availability</span>
+                <span class="metric-value">{{ resource.availability }}%</span>
+              </div>
+              <div class="metric-bar">
+                <div class="metric-fill"
+                     [style.width.%]="resource.availability"
+                     [style.background-color]="getAvailabilityColor(resource.availability)">
+                </div>
+              </div>
+            </div>
+
+            <div class="metric" *ngIf="resource.utilizationRate !== undefined">
+              <div class="metric-header">
+                <span class="metric-label">Utilization</span>
+                <span class="metric-value">{{ resource.utilizationRate }}%</span>
+              </div>
+              <div class="metric-bar">
+                <div class="metric-fill"
+                     [style.width.%]="resource.utilizationRate"
+                     [style.background-color]="getUtilizationColor(resource.utilizationRate)">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="resource-meta">
+            <div class="meta-item">
+              <span class="meta-label">Department</span>
+              <span class="meta-value">{{ resource.department || 'N/A' }}</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Active Projects</span>
+              <span class="meta-value">{{ resource.currentProjects?.length || 0 }}</span>
+            </div>
+            <div class="meta-item" *ngIf="resource.costPerHour !== undefined">
+              <span class="meta-label">Cost/Hour</span>
+              <span class="meta-value">${{ resource.costPerHour }}</span>
+            </div>
+            <div class="meta-item" *ngIf="resource.hoursAvailable !== undefined">
+              <span class="meta-label">Hours Available</span>
+              <span class="meta-value">{{ resource.hoursAvailable }}h/week</span>
+            </div>
+          </div>
+
+          <div class="skills-section" *ngIf="resource.skillSet && resource.skillSet.length > 0">
+            <span class="skills-label">Skills</span>
+            <div class="skills-tags">
+              <span class="skill-tag" *ngFor="let skill of resource.skillSet">{{ skill }}</span>
+            </div>
+          </div>
+
+          <div class="card-actions">
+            <button class="btn btn-secondary" (click)="viewResourceDetails(resource)">View Details</button>
+            <button
+              class="btn btn-primary"
+              (click)="allocateResource(resource)"
+              [disabled]="resource.status !== 'available'">
+              Allocate
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

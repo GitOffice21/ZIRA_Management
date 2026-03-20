@@ -1,0 +1,98 @@
+<div class="project-detail-container" *ngIf="project">
+  <div class="page-header">
+    <button class="back-btn" (click)="goBack()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="19" y1="12" x2="5" y2="12"/>
+        <polyline points="12 19 5 12 12 5"/>
+      </svg>
+      Back
+    </button>
+    <div class="header-actions">
+      <button class="btn-secondary">Edit</button>
+      <button class="btn-primary">Export</button>
+    </div>
+  </div>
+
+  <div class="project-header">
+    <div class="project-title-section">
+      <h1>{{ project.name }}</h1>
+      <span class="status-badge" [ngClass]="getStatusClass(project.status)">
+        {{ project.status }}
+      </span>
+    </div>
+    <p class="project-description">{{ project.description }}</p>
+  </div>
+
+  <div class="project-stats">
+    <div class="stat-card">
+      <span class="stat-label">Progress</span>
+      <div class="progress-section">
+        <div class="progress-bar">
+          <div class="progress-fill" [style.width.%]="project.progress"></div>
+        </div>
+        <span class="progress-value">{{ project.progress }}%</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <span class="stat-label">Budget</span>
+      <h3>${{ project.budget | number }}</h3>
+    </div>
+
+    <div class="stat-card">
+      <span class="stat-label">Time Spent</span>
+      <h3>{{ project.timeSpent }}h / {{ project.estimatedTime }}h</h3>
+    </div>
+
+    <div class="stat-card">
+      <span class="stat-label">Team Members</span>
+      <h3>{{ project.assignedTo.length }}</h3>
+    </div>
+  </div>
+
+  <div class="project-content">
+    <div class="content-left">
+      <section class="info-section">
+        <h2>Project Details</h2>
+        <div class="detail-row">
+          <span class="detail-label">Start Date:</span>
+          <span>{{ project.startDate }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Due Date:</span>
+          <span>{{ project.dueDate }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Priority:</span>
+          <span class="priority-badge">{{ project.priority }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Category:</span>
+          <span>{{ project.category }}</span>
+        </div>
+      </section>
+
+      <section class="info-section">
+        <h2>Team Members</h2>
+        <div class="team-list">
+          <div class="team-member" *ngFor="let member of project.assignedTo">
+            <img [src]="member.avatar || 'https://i.pravatar.cc/150?img=' + member.id" [alt]="member.name" />
+            <div class="member-info">
+              <h4>{{ member.name }}</h4>
+              <span>{{ member.role }}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="content-right">
+      <section class="info-section">
+        <h2>Tags</h2>
+        <div class="tags-list">
+          <span class="tag" *ngFor="let tag of project.tags">{{ tag }}</span>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>

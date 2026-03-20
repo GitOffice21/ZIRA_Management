@@ -1,0 +1,78 @@
+<div class="template-container">
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">Project Templates</h1>
+      <p class="page-subtitle">Reusable project templates for faster setup</p>
+    </div>
+    <button class="btn-primary">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      New Template
+    </button>
+  </div>
+
+  <div class="filters-bar">
+    <select class="filter-select" [(ngModel)]="selectedCategory">
+      <option *ngFor="let category of categories" [value]="category">
+        {{ category === 'all' ? 'All Categories' : category }}
+      </option>
+    </select>
+  </div>
+
+  <div class="templates-grid">
+    <div class="template-card" *ngFor="let template of getFilteredTemplates()">
+      <div class="card-header">
+        <div class="template-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="12" y1="18" x2="12" y2="12"/>
+            <line x1="9" y1="15" x2="15" y2="15"/>
+          </svg>
+        </div>
+        <div class="template-info">
+          <h3>{{ template.name }}</h3>
+          <p>{{ template.description }}</p>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div class="template-meta">
+          <div class="meta-row">
+            <span class="meta-label">Category:</span>
+            <span class="category-badge">{{ template.category }}</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-label">Duration:</span>
+            <span>{{ template.estimatedDuration }} days</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-label">Phases:</span>
+            <span>{{ template.phases.length }}</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-label">Used:</span>
+            <span>{{ template.usageCount }} times</span>
+          </div>
+        </div>
+
+        <div class="resources-section">
+          <span class="section-label">Default Resources:</span>
+          <div class="resource-tags">
+            <span class="resource-tag" *ngFor="let resource of template.defaultResources">
+              {{ resource }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <button class="btn-secondary btn-small" (click)="useTemplate(template.id)">
+          Use Template
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

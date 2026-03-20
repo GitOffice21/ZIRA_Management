@@ -1,0 +1,151 @@
+<div class="login-container">
+  <!-- Left Side - AI Generated Image Section -->
+  <div class="image-section">
+    <div class="image-wrapper">
+      <div class="ai-image">
+        <!-- Placeholder for AI-generated image -->
+        <div class="gradient-overlay"></div>
+        <div class="content-overlay">
+          <h1 class="brand-title">Welcome Back</h1>
+          <p class="brand-subtitle">Continue your journey with us</p>
+        </div>
+      </div>
+    </div>
+    <div class="decorative-elements">
+      <div class="circle circle-1"></div>
+      <div class="circle circle-2"></div>
+      <div class="circle circle-3"></div>
+    </div>
+  </div>
+
+  <!-- Right Side - Login Form Section -->
+  <div class="form-section">
+    <div class="form-wrapper">
+      <div class="form-header">
+        <h2 class="form-title">Sign In</h2>
+        <p class="form-subtitle">Enter your credentials to access your account</p>
+      </div>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+        <!-- Email Field -->
+        <div class="form-group">
+          <label for="email" class="form-label">Email Address</label>
+          <div class="input-wrapper">
+            <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+              <polyline points="22,6 12,13 2,6"/>
+            </svg>
+            <input 
+              type="email" 
+              id="email" 
+              formControlName="email"
+              class="form-input"
+              [class.error]="emailControl?.invalid && emailControl?.touched"
+              placeholder="you@example.com"
+              autocomplete="email"
+            />
+          </div>
+          <div *ngIf="emailControl?.invalid && emailControl?.touched" class="error-message">
+            <span *ngIf="emailControl?.errors?.['required']">Email is required</span>
+            <span *ngIf="emailControl?.errors?.['email']">Please enter a valid email address</span>
+          </div>
+        </div>
+
+        <!-- Password Field -->
+        <div class="form-group">
+          <label for="password" class="form-label">Password</label>
+          <div class="input-wrapper">
+            <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <input 
+              [type]="showPassword ? 'text' : 'password'" 
+              id="password" 
+              formControlName="password"
+              class="form-input"
+              [class.error]="passwordControl?.invalid && passwordControl?.touched"
+              placeholder="••••••••"
+              autocomplete="current-password"
+            />
+            <button 
+              type="button" 
+              class="password-toggle"
+              (click)="togglePasswordVisibility()"
+              [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+            >
+              <svg *ngIf="!showPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg *ngIf="showPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+            </button>
+          </div>
+          <div *ngIf="passwordControl?.invalid && passwordControl?.touched" class="error-message">
+            <span *ngIf="passwordControl?.errors?.['required']">Password is required</span>
+            <span *ngIf="passwordControl?.errors?.['minlength']">
+              Password must be at least 6 characters
+            </span>
+          </div>
+        </div>
+
+        <!-- Remember Me & Forgot Password -->
+        <div class="form-options">
+          <label class="checkbox-wrapper">
+            <input 
+              type="checkbox" 
+              [(ngModel)]="rememberMe"
+              [ngModelOptions]="{standalone: true}"
+              class="checkbox-input"
+            />
+            <span class="checkbox-label">Remember me</span>
+          </label>
+          <button 
+            type="button" 
+            class="forgot-password-link"
+            (click)="onForgotPassword()"
+          >
+            Forgot password?
+          </button>
+        </div>
+
+        <!-- Submit Button -->
+        <button 
+          type="submit" 
+          class="submit-button"
+          [disabled]="loginForm.invalid || isLoading"
+          [class.loading]="isLoading"
+        >
+          <span *ngIf="!isLoading">Sign In</span>
+          <span *ngIf="isLoading" class="loading-spinner">
+            <svg class="spinner" viewBox="0 0 24 24">
+              <circle class="spinner-circle" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"/>
+            </svg>
+            Signing in...
+          </span>
+        </button>
+
+        <!-- Error Message -->
+        <div *ngIf="errorMessage" class="error-message server-error">
+          {{ errorMessage }}
+        </div>
+      </form>
+
+      <!-- Additional Options -->
+      <!-- Replace the form-footer section with: -->
+
+<div class="form-footer">
+  <div class="auth-link">
+    <p>Don't have an account?
+      <span (click)="navigateToRegister()" class="link-button">
+        Sign up here
+      </span>
+    </p>
+  </div>
+</div>
+    </div>
+  </div>
+</div>

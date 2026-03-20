@@ -1,0 +1,218 @@
+<div class="users-container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">Users</h1>
+      <p class="page-subtitle">Manage team members and permissions</p>
+    </div>
+    <button class="btn btn-primary" (click)="openAddModal()">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add User
+    </button>
+  </div>
+
+  <!-- Global Alerts -->
+  <div *ngIf="successMessage && !showAddModal" class="alert alert-success">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    {{ successMessage }}
+  </div>
+  <div *ngIf="errorMessage && !showAddModal" class="alert alert-error">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    {{ errorMessage }}
+  </div>
+
+  <!-- Filters Bar -->
+  <div class="filters-bar">
+    <div class="search-box">
+      <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Search by name or email..."
+        [(ngModel)]="searchQuery"
+        (ngModelChange)="applyFilters()"
+      />
+    </div>
+    <select class="filter-select" [(ngModel)]="selectedRole" (ngModelChange)="applyFilters()">
+      <option value="">All Roles</option>
+      <option *ngFor="let role of roles" [value]="role">{{ role | titlecase }}</option>
+    </select>
+    <select class="filter-select" [(ngModel)]="selectedStatus" (ngModelChange)="applyFilters()">
+      <option value="">All Status</option>
+      <option *ngFor="let status of statuses" [value]="status">{{ status | titlecase }}</option>
+    </select>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading && !showAddModal" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading users...</p>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!isLoading && filteredUsers.length === 0" class="empty-state">
+    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    <h3>No users found</h3>
+    <p>Try adjusting your search or filters, or add a new user.</p>
+    <button class="btn btn-primary" (click)="openAddModal()">Add User</button>
+  </div>
+
+  <!-- Users Grid -->
+  <div class="users-grid" *ngIf="!isLoading && filteredUsers.length > 0">
+    <div class="user-card" *ngFor="let user of filteredUsers">
+      <div class="card-header">
+        <img
+          class="user-avatar-large"
+          [src]="'https://ui-avatars.com/api/?name=' + (user.name || 'U') + '&background=ffffff&color=667eea&bold=true&size=128'"
+          [alt]="user.name"
+        />
+        <div class="user-info">
+          <h3>{{ user.name }}</h3>
+          <p class="user-email">{{ user.email }}</p>
+          <div class="user-badges">
+            <span class="role-badge" [ngClass]="getRoleBadgeClass(user.role)">{{ user.role | titlecase }}</span>
+            <span class="role-badge status-badge" [ngClass]="getStatusBadgeClass(user.status)">{{ user.status | titlecase }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div class="stat-row">
+          <div class="stat-item">
+            <span class="stat-label">Projects</span>
+            <span class="stat-value">{{ user.projectsAssigned || 0 }}</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Hours Logged</span>
+            <span class="stat-value">{{ user.hoursLogged || 0 }}<small>h</small></span>
+          </div>
+        </div>
+        <div class="user-meta">
+          <div class="meta-item">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+            {{ user.department || 'Not assigned' }}
+          </div>
+          <div class="meta-item">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Joined {{ (user.joinDate || user.createdAt) | date:'mediumDate' }}
+          </div>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <button class="btn-icon btn-edit" (click)="editUser(user)" title="Edit user">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Edit
+        </button>
+        <button class="btn-icon btn-danger" (click)="deleteUser(user._id || user.id)" title="Delete user">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Modal ─────────────────────────────────────────────────────────────── -->
+<div class="modal-overlay" *ngIf="showAddModal" (click)="onOverlayClick($event)">
+  <div class="modal" role="dialog" aria-modal="true">
+
+    <div class="modal-header">
+      <h2>{{ editingId ? 'Edit User' : 'Add New User' }}</h2>
+      <button class="modal-close" (click)="closeModal()" aria-label="Close">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <!-- Modal Alerts -->
+      <div *ngIf="errorMessage" class="alert alert-error">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        {{ errorMessage }}
+      </div>
+      <div *ngIf="successMessage" class="alert alert-success">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        {{ successMessage }}
+      </div>
+
+      <form #userFormRef="ngForm">
+
+        <!-- Full Name -->
+        <div class="form-group">
+          <label class="form-label" for="name">Full Name <span class="required">*</span></label>
+          <input
+            id="name"
+            type="text"
+            class="form-control"
+            [(ngModel)]="newUser.name"
+            name="name"
+            required
+            placeholder="e.g. Ankit Gupta"
+            #nameField="ngModel"
+          />
+          <span class="field-error" *ngIf="nameField.invalid && nameField.touched">Full name is required.</span>
+        </div>
+
+        <!-- Email -->
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address <span class="required">*</span></label>
+          <input
+            id="email"
+            type="email"
+            class="form-control"
+            [(ngModel)]="newUser.email"
+            name="email"
+            required
+            email
+            placeholder="ankit@company.com"
+            #emailField="ngModel"
+          />
+          <span class="field-error" *ngIf="emailField.invalid && emailField.touched">A valid email is required.</span>
+        </div>
+
+        <!-- Role & Status -->
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="role">Role <span class="required">*</span></label>
+            <select id="role" class="form-control" [(ngModel)]="newUser.role" name="role" required>
+              <option *ngFor="let role of roles" [value]="role">{{ role | titlecase }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="status">Status</label>
+            <select id="status" class="form-control" [(ngModel)]="newUser.status" name="status">
+              <option *ngFor="let status of statuses" [value]="status">{{ status | titlecase }}</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Department -->
+        <div class="form-group">
+          <label class="form-label" for="department">Department</label>
+          <input
+            id="department"
+            type="text"
+            class="form-control"
+            [(ngModel)]="newUser.department"
+            name="department"
+            placeholder="e.g. Engineering, Design, Marketing"
+          />
+        </div>
+
+      </form>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" (click)="closeModal()" [disabled]="isLoading">
+        Cancel
+      </button>
+      <button type="button" class="btn btn-primary" (click)="saveUser()" [disabled]="isLoading">
+        <span *ngIf="isLoading" class="spinner-sm"></span>
+        <svg *ngIf="!isLoading && !editingId" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <svg *ngIf="!isLoading && editingId" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        {{ isLoading ? 'Processing...' : (editingId ? 'Update User' : 'Add User') }}
+      </button>
+    </div>
+
+  </div>
+</div>

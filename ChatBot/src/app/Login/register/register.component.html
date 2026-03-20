@@ -1,0 +1,137 @@
+<div class="register-container">
+  <div class="register-box">
+    <div class="register-header">
+      <h1>Create Account</h1>
+      <p>Join us and start managing your projects</p>
+    </div>
+
+    <form (ngSubmit)="register()" #registerForm="ngForm" class="register-form">
+      <!-- Error Message -->
+      <div *ngIf="errorMessage" class="alert alert-error">
+        <span class="alert-icon">⚠️</span>
+        <span>{{ errorMessage }}</span>
+      </div>
+
+      <!-- Success Message -->
+      <div *ngIf="successMessage" class="alert alert-success">
+        <span class="alert-icon">✓</span>
+        <span>{{ successMessage }}</span>
+      </div>
+
+      <!-- Name Field -->
+      <div class="form-group">
+        <label for="name" class="form-label">Full Name</label>
+        <div class="input-wrapper">
+          <span class="input-icon">👤</span>
+          <input
+            type="text"
+            id="name"
+            [(ngModel)]="name"
+            name="name"
+            class="form-input"
+            placeholder="Enter your full name"
+            [disabled]="loading"
+            required
+          />
+        </div>
+      </div>
+
+      <!-- Email Field -->
+      <div class="form-group">
+        <label for="email" class="form-label">Email Address</label>
+        <div class="input-wrapper">
+          <span class="input-icon">📧</span>
+          <input
+            type="email"
+            id="email"
+            [(ngModel)]="email"
+            name="email"
+            class="form-input"
+            placeholder="Enter your email"
+            [disabled]="loading"
+            required
+          />
+        </div>
+      </div>
+
+      <!-- Password Field -->
+      <div class="form-group">
+        <label for="password" class="form-label">Password</label>
+        <div class="input-wrapper">
+          <span class="input-icon">🔒</span>
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            id="password"
+            [(ngModel)]="password"
+            name="password"
+            class="form-input"
+            placeholder="Enter your password"
+            [disabled]="loading"
+            required
+          />
+          <button
+            type="button"
+            class="toggle-password"
+            (click)="togglePasswordVisibility()"
+            [disabled]="loading"
+          >
+            {{ showPassword ? '👁️' : '👁️‍🗨️' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Confirm Password Field -->
+      <div class="form-group">
+        <label for="confirmPassword" class="form-label">Confirm Password</label>
+        <div class="input-wrapper">
+          <span class="input-icon">🔒</span>
+          <input
+            [type]="showConfirmPassword ? 'text' : 'password'"
+            id="confirmPassword"
+            [(ngModel)]="confirmPassword"
+            name="confirmPassword"
+            class="form-input"
+            placeholder="Confirm your password"
+            [disabled]="loading"
+            required
+          />
+          <button
+            type="button"
+            class="toggle-password"
+            (click)="toggleConfirmPasswordVisibility()"
+            [disabled]="loading"
+          >
+            {{ showConfirmPassword ? '👁️' : '👁️‍🗨️' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Register Button -->
+      <button
+        type="submit"
+        class="register-button"
+        [disabled]="loading"
+      >
+        <span *ngIf="!loading">Create Account</span>
+        <span *ngIf="loading">
+          <span class="spinner"></span>
+          Creating...
+        </span>
+      </button>
+    </form>
+
+    <!-- Login Link -->
+    <div class="auth-link">
+      <p>Already have an account?
+        <button
+          type="button"
+          class="link-button"
+          (click)="navigateToLogin()"
+          [disabled]="loading"
+        >
+          Login here
+        </button>
+      </p>
+    </div>
+  </div>
+</div>

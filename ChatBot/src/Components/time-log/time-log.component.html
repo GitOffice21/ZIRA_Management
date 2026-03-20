@@ -1,0 +1,281 @@
+<div class="time-log-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">Time Log</h1>
+      <p class="page-subtitle">Track and manage time spent on projects</p>
+    </div>
+    <button class="btn-primary" (click)="openAddModal()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      Log Time
+    </button>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="summary-cards">
+    <div class="summary-card">
+      <div class="card-icon" style="background: #dbeafe;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <polyline points="12 6 12 12 16 14"/>
+        </svg>
+      </div>
+      <div class="card-content">
+        <p class="card-label">Total Hours</p>
+        <h3 class="card-value">{{ getTotalHours() }}</h3>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="card-icon" style="background: #d1fae5;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <div class="card-content">
+        <p class="card-label">Billable Hours</p>
+        <h3 class="card-value">{{ getBillableHours() }}</h3>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="card-icon" style="background: #fef3c7;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+        </svg>
+      </div>
+      <div class="card-content">
+        <p class="card-label">Projects</p>
+        <h3 class="card-value">{{ getProjectCount() }}</h3>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-bar">
+    <select class="filter-select" [(ngModel)]="selectedWeek" (change)="applyFilters()">
+      <option *ngFor="let week of weekOptions" [value]="week.value">{{ week.label }}</option>
+    </select>
+
+    <select class="filter-select" [(ngModel)]="selectedProject" (change)="applyFilters()">
+      <option value="all">All Projects</option>
+      <option *ngFor="let project of projects" [value]="project._id">{{ project.name }}</option>
+    </select>
+
+    <select class="filter-select" [(ngModel)]="selectedUser" (change)="applyFilters()">
+      <option value="all">All Users</option>
+      <option *ngFor="let user of users" [value]="user._id">{{ user.name }}</option>
+    </select>
+  </div>
+
+  <!-- Time Logs Table -->
+  <div class="logs-table-wrapper">
+    <table class="logs-table" *ngIf="filteredLogs.length > 0">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>User</th>
+          <th>Project</th>
+          <th>Task Type</th>
+          <th>Hours</th>
+          <th>Description</th>
+          <th>Billable</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let log of filteredLogs">
+          <td>{{ formatDate(log.date) }}</td>
+          <td>
+            <div class="user-cell">
+              <div class="user-avatar">{{ getUserInitials(log.userName || 'User') }}</div>
+              <span>{{ log.userName || 'Unknown User' }}</span>
+            </div>
+          </td>
+          <td>{{ log.projectName || 'No Project' }}</td>
+          <td>
+            <span class="task-type-badge" [style.background-color]="getTaskTypeColor(log.taskType) + '20'" 
+                  [style.color]="getTaskTypeColor(log.taskType)">
+              {{ log.taskType }}
+            </span>
+          </td>
+          <td class="hours-cell">{{ log.hoursSpent }}h</td>
+          <td class="description-cell" [title]="log.description">{{ log.description }}</td>
+          <td>
+            <span class="billable-badge" [class.billable]="log.isBillable" [class.non-billable]="!log.isBillable">
+              {{ log.isBillable ? 'Yes' : 'No' }}
+            </span>
+          </td>
+          <td>
+            <div class="action-buttons">
+              <button class="btn-icon btn-edit" (click)="editTimeLog(log)" title="Edit">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                </svg>
+              </button>
+              <button class="btn-icon btn-delete" (click)="deleteTimeLog(log._id)" title="Delete">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="3 6 5 6 21 6"/>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                </svg>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="filteredLogs.length === 0 && !isLoading">
+      <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+        <circle cx="12" cy="12" r="10"/>
+        <polyline points="12 6 12 12 16 14"/>
+      </svg>
+      <h3>No time logs found</h3>
+      <p>Start logging your time to track project progress</p>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading-state" *ngIf="isLoading">
+      <div class="spinner"></div>
+      <p>Loading time logs...</p>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Time Log Modal -->
+<div class="modal-overlay" *ngIf="showAddModal" (click)="closeAddModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ editingId ? 'Edit Time Log' : 'Log Time' }}</h2>
+      <button class="close-btn" (click)="closeAddModal()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <!-- Error Message -->
+      <div class="alert alert-error" *ngIf="errorMessage">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        {{ errorMessage }}
+      </div>
+
+      <!-- Success Message -->
+      <div class="alert alert-success" *ngIf="successMessage">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        {{ successMessage }}
+      </div>
+
+      <form [formGroup]="timeLogForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="date">Date <span class="required">*</span></label>
+            <input 
+              id="date"
+              type="date" 
+              class="form-control" 
+              formControlName="date"
+              [class.error]="timeLogForm.get('date')?.invalid && timeLogForm.get('date')?.touched"
+            />
+            <span class="error-text" *ngIf="timeLogForm.get('date')?.invalid && timeLogForm.get('date')?.touched">
+              Date is required
+            </span>
+          </div>
+
+          <div class="form-group">
+            <label for="hours">Hours <span class="required">*</span></label>
+            <input 
+              id="hours"
+              type="number" 
+              class="form-control" 
+              formControlName="hoursSpent"
+              min="0.25" 
+              step="0.25"
+              placeholder="0.0"
+              [class.error]="timeLogForm.get('hoursSpent')?.invalid && timeLogForm.get('hoursSpent')?.touched"
+            />
+            <span class="error-text" *ngIf="timeLogForm.get('hoursSpent')?.invalid && timeLogForm.get('hoursSpent')?.touched">
+              Hours must be at least 0.25
+            </span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="project">Project</label>
+          <select 
+            id="project"
+            class="form-control" 
+            formControlName="projectId"
+          >
+            <option value="">Select a project (optional)</option>
+            <option *ngFor="let project of projects" [value]="project._id">{{ project.name }}</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="taskType">Task Type <span class="required">*</span></label>
+          <select 
+            id="taskType"
+            class="form-control" 
+            formControlName="taskType"
+            [class.error]="timeLogForm.get('taskType')?.invalid && timeLogForm.get('taskType')?.touched"
+          >
+            <option value="">Select task type</option>
+            <option *ngFor="let type of taskTypes" [value]="type">{{ type }}</option>
+          </select>
+          <span class="error-text" *ngIf="timeLogForm.get('taskType')?.invalid && timeLogForm.get('taskType')?.touched">
+            Task type is required
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description <span class="required">*</span></label>
+          <textarea 
+            id="description"
+            class="form-control" 
+            formControlName="description"
+            rows="3"
+            placeholder="What did you work on?"
+            [class.error]="timeLogForm.get('description')?.invalid && timeLogForm.get('description')?.touched"
+          ></textarea>
+          <span class="error-text" *ngIf="timeLogForm.get('description')?.invalid && timeLogForm.get('description')?.touched">
+            Description is required
+          </span>
+        </div>
+
+        <div class="form-group checkbox-group">
+          <label class="checkbox-label">
+            <input type="checkbox" formControlName="isBillable" />
+            <span>Billable</span>
+          </label>
+        </div>
+      </form>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="closeAddModal()" [disabled]="isSaving">
+        Cancel
+      </button>
+      <button class="btn-primary" (click)="saveTimeLog()" [disabled]="isSaving || timeLogForm.invalid">
+        <span *ngIf="!isSaving">{{ editingId ? 'Update' : 'Save' }} Time Log</span>
+        <span *ngIf="isSaving">
+          <span class="spinner-small"></span>
+          Saving...
+        </span>
+      </button>
+    </div>
+  </div>
+</div>

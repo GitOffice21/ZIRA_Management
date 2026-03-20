@@ -1,0 +1,229 @@
+<!-- Dashboard Content Only - Sidebar Now in App Component -->
+<div class="dashboard-content">
+  <!-- Overview Section -->
+  <section class="overview-section">
+    <div class="section-header">
+      <h2 class="section-title">Overview</h2>
+      <span class="date-range">Last 30 days</span>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card" *ngFor="let stat of statCards">
+        <div class="stat-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <ng-container [ngSwitch]="stat.icon">
+              <g *ngSwitchCase="'trending-up'">
+                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                <polyline points="17 6 23 6 23 12"/>
+              </g>
+              <g *ngSwitchCase="'folder'">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+              </g>
+              <g *ngSwitchCase="'clock'">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </g>
+              <g *ngSwitchCase="'users'">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </g>
+            </ng-container>
+          </svg>
+        </div>
+        <div class="stat-content">
+          <p class="stat-label">{{ stat.label }}</p>
+          <h3 class="stat-value">
+            {{ stat.value }}
+            <span class="stat-subvalue" *ngIf="stat.subValue">{{ stat.subValue }}</span>
+          </h3>
+        </div>
+        <div class="stat-trend" [class.trend-up]="stat.trendUp" [class.trend-down]="!stat.trendUp">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline *ngIf="stat.trendUp" points="18 15 12 9 6 15"/>
+            <polyline *ngIf="!stat.trendUp" points="6 9 12 15 18 9"/>
+          </svg>
+          <span>{{ stat.trend }}%</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Projects and Progress Section -->
+  <div class="content-grid">
+    <!-- Project Summary -->
+    <section class="project-summary">
+      <div class="section-header">
+        <div class="header-left">
+          <h2 class="section-title">Project Summary</h2>
+          <span class="project-count">{{ projects.length }} projects</span>
+        </div>
+        <div class="header-actions">
+          <div class="filter-dropdowns">
+            <div class="custom-select">
+              <select 
+                class="filter-select" 
+                [(ngModel)]="selectedProjectCategory"
+                (change)="onProjectCategoryChange()"
+              >
+                <option value="all">All Categories</option>
+                <option *ngFor="let category of projectCategories" [value]="category.toLowerCase()">
+                  {{ category }}
+                </option>
+              </select>
+              <svg class="select-arrow" width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <path d="M2 4L6 8L10 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="custom-select">
+              <select 
+                class="filter-select" 
+                [(ngModel)]="selectedProjectStatus"
+                (change)="onProjectStatusChange()"
+              >
+                <option value="all">All Status</option>
+                <option *ngFor="let status of projectStatuses" [value]="status.toLowerCase()">
+                  {{ status }}
+                </option>
+              </select>
+              <svg class="select-arrow" width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <path d="M2 4L6 8L10 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+          <button class="export-btn" (click)="exportProjects()" title="Export to CSV">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="projects-table" *ngIf="projects.length > 0">
+          <thead>
+            <tr>
+              <th>Project Name</th>
+              <th>Category</th>
+              <th>Due Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let project of projects" class="project-row">
+              <td>
+                <div class="project-name">
+                  <div class="project-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                    </svg>
+                  </div>
+                  <span class="name-text">{{ project.name }}</span>
+                </div>
+              </td>
+              <td>
+                <span class="category-badge">{{ project.category }}</span>
+              </td>
+              <td>
+                <span class="due-date">{{ project.dueDate }}</span>
+              </td>
+              <td>
+                <span class="status-badge" [ngClass]="getStatusClass(project.status)">
+                  <span class="status-dot"></span>
+                  {{ project.status | titlecase }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        
+        <div class="empty-state" *ngIf="projects.length === 0">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+          </svg>
+          <p class="empty-title">No projects found</p>
+          <p class="empty-text">Try adjusting your filters to see more results</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Overall Progress -->
+    <section class="overall-progress">
+      <div class="section-header">
+        <h2 class="section-title">Overall Progress</h2>
+        <div class="custom-select">
+          <select 
+            class="filter-select" 
+            [(ngModel)]="selectedProgressFilter"
+            (change)="onProgressFilterChange()"
+          >
+            <option *ngFor="let filter of progressFilters" [value]="filter.toLowerCase()">
+              {{ filter }}
+            </option>
+          </select>
+          <svg class="select-arrow" width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M2 4L6 8L10 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="progress-chart">
+        <div class="chart-header">
+          <div class="legend">
+            <div class="legend-item">
+              <span class="legend-dot completed"></span>
+              <span class="legend-label">Completed</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot ongoing"></span>
+              <span class="legend-label">On Going</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot at-risk"></span>
+              <span class="legend-label">At Risk</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot delayed"></span>
+              <span class="legend-label">Delayed</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-bars">
+          <div 
+            class="bar-wrapper" 
+            *ngFor="let data of progressData; let i = index"
+            [style.animation-delay]="(i * 0.1) + 's'"
+          >
+            <div class="bar-container">
+              <div 
+                class="bar" 
+                [style.height.%]="data.percentage"
+                [class.bar-completed]="data.description === 'Completed'"
+                [class.bar-ongoing]="data.description === 'On going'"
+                [class.bar-at-risk]="data.description === 'At risk'"
+                [class.bar-delayed]="data.description === 'Delayed'"
+                [title]="data.value + ' tasks'"
+              >
+                <span class="bar-value">{{ data.value }}</span>
+              </div>
+            </div>
+            <p class="bar-label">{{ data.label }}</p>
+            <p class="bar-description">{{ data.description }}</p>
+          </div>
+        </div>
+
+        <div class="chart-footer">
+          <div class="total-projects">
+            <span class="total-label">Total Projects:</span>
+            <span class="total-value">{{ allProjects.length }}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>  
